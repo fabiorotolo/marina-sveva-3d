@@ -47,7 +47,13 @@ header{transition:opacity 1.2s}header.off{opacity:0;transition-duration:.3s}
 #pad button{width:66px;height:66px;border-radius:33px;background:#ffffff33;border:1.5px solid #ffffff80;touch-action:none;-webkit-touch-callout:none;display:grid;place-items:center}
 #pad button.on{background:#ffffffa6}#pad svg{width:28px;height:28px;fill:#fff;pointer-events:none}
 [hidden]{display:none!important}
-@media(max-width:374px){#pad button{width:56px;height:56px}#pad div{gap:7px}#pad #sp{width:46px;height:56px}#kn{font-size:18px}}
+#stick{display:none;position:relative;width:136px;height:136px;border-radius:50%;background:radial-gradient(circle,#04222b66 30%,#04222b99 100%);border:1.5px solid #ffffff73;touch-action:none;-webkit-touch-callout:none;pointer-events:auto}
+#stick>svg{position:absolute;inset:0;width:100%;height:100%;fill:#ffffffb3}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#ffffffd9;box-shadow:0 2px 10px #04222b80;transition:transform .16s ease-out;pointer-events:none}
+#stick.on{border-color:#fff}#stick.on #knob{transition:none;background:#fff}
+#pad.touch{position:relative;height:136px;margin-right:-6px}#pad.touch>div:not(#sp):not(#stick){display:none}#pad.touch #stick{display:block;position:absolute;right:0;bottom:0}#pad.touch #sp{position:absolute;left:50%;bottom:0;margin-left:-28px}
+@media(max-height:480px){#pad.touch{height:56px}#pad.touch #stick{bottom:-52px}}
+@media(max-width:374px){#stick{width:116px;height:116px}#pad.touch{height:116px}#pad.touch #sp{margin-left:-34px}#pad button{width:56px;height:56px}#pad div{gap:7px}#pad #sp{width:46px;height:56px}#kn{font-size:18px}}
 @media(max-width:480px){#row{gap:5px}#row button{padding:0 9px;font-size:14px}#row #play{min-width:88px}}
 @media(max-height:480px){h1{font-size:28px}#txt{margin-bottom:4px;font-size:15px}#line button{padding:10px 0;min-height:24px}header span{display:none}}
 </style></head><body>
@@ -56,7 +62,7 @@ header{transition:opacity 1.2s}header.off{opacity:0;transition-duration:.3s}
 <header id="header"><b>Marina Sveva</b><span>Ricostruzione 3D amatoriale, non ufficiale</span></header>
 <div id="ui"><div id="cap"><h1 id="tit">Il porto prende forma</h1><p id="txt"></p></div>
 <div id="line"></div>
-<div id="pad" hidden><div><button id="kl" aria-label="Vira a sinistra"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button><button id="kr" aria-label="Vira a destra"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button></div><div id="sp"><b id="kn">0,0</b><span>nodi</span></div><div><button id="kd" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M4 8h16l-8 10z"/></svg></button><button id="ku" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M4 16h16L12 6z"/></svg></button></div></div>
+<div id="pad" hidden><div><button id="kl" aria-label="Vira a sinistra"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button><button id="kr" aria-label="Vira a destra"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button></div><div id="sp"><b id="kn">0,0</b><span>nodi</span></div><div><button id="kd" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M4 8h16l-8 10z"/></svg></button><button id="ku" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M4 16h16L12 6z"/></svg></button></div><div id="stick" role="application" aria-label="Comando della barca: su avanti, giù indietro, ai lati gira"><svg viewBox="0 0 136 136"><path d="M59 21h18L68 9zM59 115h18l-9 12zM21 59v18L9 68zM115 59v18l12-9z"/></svg><i id="knob"></i></div></div>
 <div id="row"><button id="play">Pausa</button><button id="again" hidden>Dal largo</button><button id="helm">Al timone</button><button id="tour">Tour</button><button id="free">Esplora</button><button id="eve">Sera</button><button id="land" hidden>Scendi a terra</button><button id="boat" aria-label="Passa allo yacht">Yacht</button></div></div>
 <div id="hud" hidden><p id="note" role="status"></p><svg id="comp" viewBox="-36 -36 72 72" role="img" aria-label="Bussola"><circle r="33" fill="#04222b99" stroke="#ffffff80" stroke-width="1.5"/><g id="rose"></g><path d="M0-35l5 8h-10z" fill="#ffd9a0"/><text id="deg" y="4.5"></text></svg></div>
 <div id="msg">Sto preparando il porto…</div>
@@ -647,7 +653,7 @@ const MO=[...PIERS.map((p,i)=>[p[0],p[1],p[2],p[3],'al '+['primo','secondo','ter
 function start(){B.n=0;B.ok=false;B.hold=0;B.rv=0;B.sail=undefined;const a=Math.atan2(175,-390);Object.assign(B,{x:X(1480),z:Z(205),a,v:4,r:0,step:0,t:0,msg:0,cy:a,look:0});trail.length=0;$('again').hidden=true}
 const VX=1.4;// velocita' reale rispetto ai nodi segnati
 function steer(dt){const inP=calm(B.x,B.z)>.75,mx=inP?BT.vp:BT.vm;const g=key.u-key.d,dock=false;B.t+=dt;
- const want=dock?0:g>0?mx:g<0?(B.v>.3?0:-1.8):0;B.v+=(want-B.v)*(1-Math.exp(-dt*(g?(g<0?1.4:.75):.36)));B.r+=((key.r-key.l)-B.r)*(1-Math.exp(-dt*3.5));
+ const want=dock?0:g>0?mx*g:g<0?(B.v>.3?0:-1.8*Math.max(.35,-g)):0;B.v+=(want-B.v)*(1-Math.exp(-dt*(g?(g<0?1.4:.75):.36)));B.r+=((key.r-key.l)-B.r)*(1-Math.exp(-dt*3.5));
  if(!dock)B.a+=B.r*dt*1.2*BT.turn*(.16+.5*cl(Math.abs(B.v)/4))*(B.v<-.2?-1:1);
  const c=Math.cos(B.a),s=Math.sin(B.a),nx=B.x+c*B.v*VX*dt,nz=B.z+s*B.v*VX*dt;let bad=false;for(const[f,q]of[[BT.h,0],[BT.h*.47,BT.b],[BT.h*.47,-BT.b],[-BT.h,BT.b*.95],[-BT.h,-BT.b*.95]])if(hit(nx+c*f-s*q,nz+s*f+c*q))bad=true;
  if(bad){let was=false;for(const[f,q]of[[BT.h,0],[-BT.h,0]])if(hit(B.x+c*f,B.z+s*f))was=true;if(was){B.x-=c*.04*Math.sign(B.v||1);B.z-=s*.04*Math.sign(B.v||1)}if(Math.abs(B.v)>.6){B.msg=2.5;TX.hit=Math.abs(B.v)>3?'Piano! Hai toccato.':'Toccato: prova a marcia indietro.'}B.v*=-.35}
@@ -663,7 +669,7 @@ function steer(dt){const inP=calm(B.x,B.z)>.75,mx=inP?BT.vp:BT.vm;const g=key.u-
  for(let i=0;i<TN;i++){const q=i?trail[i-1]||pr:hd;d+=Math.hypot(q.x-pr.x,q.z-pr.z);pr=q;const w=3.4*BT.s+d*.34;for(let j=0;j<TM;j++){const f=j/(TM-1)*2-1,x=q.x-q.s*f*w,z=q.z+q.c*f*w,n=i*TM+j;P.setXYZ(n,x,wave(x,z)+.07,z);U.setXY(n,d,f);Q.setX(n,q.v*(i>TN-14?(TN-1-i)/13:1))}}P.needsUpdate=U.needsUpdate=Q.needsUpdate=true;
  const kn=Math.abs(B.v)*1.944,D=['E','SE','S','SO','O','NO','N','NE'][((Math.round(B.a/(Math.PI/4))%8)+8)%8];
  TX.nav=kn.toFixed(1).replace('.',',')+' nodi, prua '+D+(bk==='vela'?(B.sail?', a vela':', a motore'):(inP?', in porto':', mare aperto'));
- TX.job=B.step===0?'Entra in porto: fanale rosso a sinistra, verde a dritta.':(B.ok?'Ormeggio riuscito '+B.how+'! Finora: '+B.n+'.'+(B.how.startsWith('di poppa')&&bk==='vela'?' La passerella è a terra.':''):'Scegli un posto libero ed entra di poppa: gira la barca e tieni premuta la freccia giù.'+(B.n?' Ormeggi fatti: '+B.n+'.':''))}
+ TX.job=B.step===0?'Entra in porto: fanale rosso a sinistra, verde a dritta.':(B.ok?'Ormeggio riuscito '+B.how+'! Finora: '+B.n+'.'+(B.how.startsWith('di poppa')&&bk==='vela'?' La passerella è a terra.':''):'Scegli un posto libero ed entra di poppa: gira la barca e '+(touchUI?'tira giù il comando.':'tieni premuta la freccia giù.')+(B.n?' Ormeggi fatti: '+B.n+'.':''))}
 const eyeV=new T.Vector3();// ---------- a piedi ----------
 for(const o of wall)if(o.sx>2.2&&o.sz>2.2)BLK.push({x:o.x,z:o.z,ry:o.ry,hx:o.sx/2+.3,hz:o.sz/2+.3});for(const o of cars)BLK.push({x:o.x,z:o.z,ry:o.ry,hx:2.35,hz:1.15});
 const FING=[];for(let k=0;k<16;k++)FING.push([...wp(13+21*k,0),...wp(13+21*k,9.2)]);
@@ -686,7 +692,7 @@ const TX={nav:'',job:'',see:'',hit:''},seen=new Set();let nK='',nT=0,nQ=[],nP=''
 $('rose').innerHTML=['N','E','S','O'].map((l,i)=>`<g transform="rotate(${i*90}) translate(0 -23)"><text y="4"${i?'':' style="fill:#ff9a7a"'} data-i="${i}">${l}</text></g>`).join('');
 function put(id,t){const e=$(id);if(e.textContent!==t)e.textContent=t}
 function note(dt){const k=Wk.on?'w':B.ok?'ok'+B.n:B.step===0?'0':'1';
- if(k!==nK){nK=k;nT=0;nQ=[];if(!seen.has(k)){seen.add(k);nQ=k==='w'?[['Tocca un punto per andarci, trascina per girarti.',6]]:k==='0'?[['Entra in porto: fanale rosso a sinistra, verde a dritta.',7],['Tocca il mare per salire a bordo.',4]]:k==='1'?[[TX.job,8]]:[[TX.job,6],['Tocca la banchina per scendere a terra.',5]]}}
+ if(k!==nK){nK=k;nT=0;nQ=[];if(!seen.has(k)){seen.add(k);nQ=k==='w'?[[touchUI?'Cammina con il cerchio, oppure tocca un punto per andarci.':'Tocca un punto per andarci, trascina per girarti.',6]]:k==='0'?[...(touchUI?[['Guida con il cerchio in basso a destra: su avanti, giù indietro, ai lati giri.',6]]:[]),['Entra in porto: fanale rosso a sinistra, verde a dritta.',7],['Tocca il mare per salire a bordo.',4]]:k==='1'?[[TX.job,8]]:[[TX.job,6],['Tocca la banchina per scendere a terra.',5]]}}
  if(Wk.on){const q=place();if(q!==nP){nP=q;nQ=nQ.filter(o=>!o[2]);nQ.push([q,3,1])}}else nP='';
  if(B.on&&!Wk.on&&!seen.has('b')){seen.add('b');nQ=[['Tocca il mare per tornare dietro la barca.',4]];nT=0}
  const e=$('note');if(TX.hit){put('note',TX.hit);e.className='on no';nT=.6}else if((nT-=dt)<=0){const n=nQ.shift();if(n){put('note',n[0]);e.className='on';nT=n[1]}else if(e.className)e.className=e.className.replace('on','').trim()}
@@ -914,6 +920,11 @@ function mode(m){if(m!=='drive'&&Wk.on)aboard();if(m!=='drive')moor.visible=fals
 $('helm').onclick=()=>mode('drive');$('free').onclick=()=>mode('free');$('tour').onclick=()=>{mode('tour');time=SH[1].a;setPlay(true)};$('play').onclick=()=>setPlay(!play);$('eve').onclick=()=>{ora=(ora+1)%3;oraTxt();envGo=1};$('again').onclick=()=>{seen.delete('0');nK='';start()};
 const setFree=v=>mode(v?'free':'tour');
 for(const[i,k]of[['kl','l'],['kr','r'],['ku','u'],['kd','d']]){const b=$(i),f=v=>e=>{e.preventDefault();key[k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);f(1)(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=f(0);b.oncontextmenu=e=>e.preventDefault()}
+// telefono: un solo comando rotondo, si guida con il pollice
+const touchUI=matchMedia('(pointer:coarse)').matches;if(touchUI)$('pad').classList.add('touch');
+{const b=$('stick'),n=$('knob');let id=null;const R0=44,set=(x,y)=>{const l=Math.hypot(x,y),k=l>R0?R0/l:1;x*=k;y*=k;n.style.transform=`translate(${x}px,${y}px)`;const f=v=>{const a=Math.abs(v)/R0;return a<.2?0:Math.sign(v)*Math.min(1,(a-.2)/.5)},h=f(x),v=f(-y);key.r=Math.max(0,h);key.l=Math.max(0,-h);key.u=Math.max(0,v);key.d=Math.max(0,-v)},
+  mv=e=>{if(e.pointerId!==id)return;e.preventDefault();const q=b.getBoundingClientRect();set(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)},up=e=>{if(id===null||e&&e.pointerId!==id)return;id=null;b.classList.remove('on');set(0,0)};
+ b.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;b.setPointerCapture(id);b.classList.add('on');mv(e)};b.onpointermove=mv;b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>up())}
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};for(const[n,v]of[['keydown',1],['keyup',0]])addEventListener(n,e=>{const k=KM[e.key];if(k&&drive){key[k]=v;e.preventDefault()}});addEventListener('blur',()=>{key.l=key.r=key.u=key.d=0});
 const pt=new Map();const TAGS=[['Distributore nautico',552,104,8],['Travel lift e cantiere',420,120,14],['House 21',744,315,10],['DADA Suites',803,308,10],['Bar Onda marina',692,492,8]].map(([n,x,y,h])=>{const e=document.createElement('b');e.textContent=n;$('tags').append(e);return{e,v:V(x,y,h)}});
 // dita e mouse

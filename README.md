@@ -11,7 +11,8 @@ Ricostruzione amatoriale, non ufficiale. Non usare per la navigazione.
 ## Comandi
 
 - **Computer:** frecce o W A S D per guidare, mouse per guardarsi intorno, clic sul mare per salire a bordo.
-- **Telefono:** pulsanti a schermo, un dito per guardarsi intorno, un tocco sul mare per salire a bordo.
+- **Telefono:** un comando rotondo in basso a destra, si guida con un dito (su avanti, giù indietro, ai lati gira); un dito sulla vista per guardarsi intorno, un tocco sul mare per salire a bordo.
+- **Esplora:** come una mappa. Un dito per spostarsi, due per zoom e giro, due su e giù per inclinare, doppio tocco per avvicinarsi, tocco su un nome per andarci.
 - L'ormeggio si fa di poppa: in retromarcia la vista passa a prua, poi scendono la passerella e le cime. Vanno bene anche di prua o all'inglese.
 - Da ormeggiati si scende a terra e si passeggia su pontili e banchina: frecce, oppure un tocco dove andare.
 - Pulsanti per passare da alba a tramonto e sera, e da barca a vela a yacht.
