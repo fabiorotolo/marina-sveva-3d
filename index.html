@@ -260,7 +260,7 @@ const WH=5.2;
 // ---------- pontili e barche ----------
 const lamps=[],glow=[],piles=[],decks=[],fing=[];const boats={y:[],s:[],o:[]},tint=['#ffffff','#ffffff','#ffffff','#f4f1e8','#eef3f6','#ffffff','#5c7aa0','#ffffff'];
 PIERS.forEach(([x0,y0,x1,y1,sp,L],pi)=>{const l=Math.hypot(x1-x0,y1-y0),dx=(x1-x0)/l,dy=(y1-y0)/l,m=new T.Mesh(merge([part(box(l*K,.35,2.6),pi<2?'#cf9a5c':'#9b8e80',-l*K/2,.95,0),part(box(l*K,.3,.18),'#e8e4da',-l*K/2,1,1.35),part(box(l*K,.3,.18),'#e8e4da',-l*K/2,1,-1.35)]),vc());m.position.set(X(x1)+1,0,Z(y1));m.rotation.y=Math.atan2(-dy,dx);add(m);decks.push([m,3+pi*.25]);
- for(let d=4;d<l;d+=20){for(const s of[-1,1])piles.push(at(x0+dx*d-dy*3*s,y0+dy*d+dx*3*s,0,{t:3.6+pi*.2}));lamps.push([X(x0+dx*d),2.3,Z(y0+dy*d),'w',4.5])}
+ for(let d=4;d<l;d+=20){for(const s of[-1,1])if(!(pi===0&&s<0&&d===44))piles.push(at(x0+dx*d-dy*3*s,y0+dy*d+dx*3*s,0,{t:3.6+pi*.2}));lamps.push([X(x0+dx*d),2.3,Z(y0+dy*d),'w',4.5])}
  const n=Math.floor((l*K-3)/sp);for(let i=0;i<n;i++)for(const s of[-1,1]){const d=(i+.6)*sp/K,len=L*R(.72,1.05),off=(1.9+len/2)/K,x=x0+dx*d-dy*off*s,y=y0+dy*d+dx*off*s;if(pi===0&&s===-1&&(i>3&&i<7))continue;if(R()<.21)continue;
   const kind=pi===0&&s===-1?'y':pi<2?(R()<.5?'s':'y'):pi<4?(R()<.42?'s':R()<.5?'y':'o'):(R()<.15?'s':'o');boats[kind].push(at(x,y,0,{ry:Math.atan2(-dx*s,-dy*s)+R(-.03,.03),s:len/10,c:kind==='s'?pick(tint.slice(0,6)):pick(tint),t:5+pi*.35+i/n*.9+R(.4)}))}});
 // pontile ovest in legno, passerelle a Y, casa galleggiante
@@ -288,7 +288,9 @@ for(const k of['y','s'])boats[k]=boats[k].filter(o=>{const x=o.x/K+CX,y=o.z/K+CY
 {const bad=o=>{const c=Math.cos(o.ry),n=-Math.sin(o.ry),L=o.s*5.6,B=o.s*1.9;for(const f of[-1,-.5,0,.5,1])for(const q of[-1,0,1]){const wx=o.x+c*L*f-n*B*q,wz=o.z+n*L*f+c*B*q,x=wx/K+CX,y=wz/K+CY;if(inPoly(LAND,x,y)||inPoly(BEACH,x,y))return true;for(const k of rocks)if(Math.abs(k.x-wx)<1.9&&Math.abs(k.z-wz)<1.9)return true}return false};for(const k of['y','s','o'])boats[k]=boats[k].filter((o,i)=>!bad(o)&&(i*7+3)%5!==0)}
 const cats=[],bigs=[[],[]];for(const s of[-1,1]){const u=203,q=(1.9+7)/K,x=512+u*DX-DY*q*s*1,y=197+u*DY+DX*q*s;cats.push(at(x,y,0,{ry:Math.atan2(-DX*s,-DY*s),s:1.02,t:6.4}))}
 boats.y=boats.y.filter(o=>{if(o.s<1.32)return true;bigs[R()<.45?0:1].push({...o,s:o.s*10/21,c:'#ffffff'});return false});
-{const lib=o=>{const x=o.x/K+CX-512,y=o.z/K+CY-197,u=x*DX+y*DY,v=y*DX-x*DY;return!(u>-14&&u<44&&v<0&&v>-40)};for(const k in boats)boats[k]=boats[k].filter(lib);for(const i of[0,1])bigs[i]=bigs[i].filter(lib)}// testa del primo pontile libera: si vedono i due ormeggiatori
+{const lib=o=>{const x=o.x/K+CX-512,y=o.z/K+CY-197,u=x*DX+y*DY,v=y*DX-x*DY;return!(u>-14&&u<71&&v<0&&v>-40)};for(const k in boats)boats[k]=boats[k].filter(lib);for(const i of[0,1])bigs[i]=bigs[i].filter(lib);
+ // testa del primo pontile, lato muraglione: due barche, poi due posti liberi
+ const[a,b,c,d]=PIERS[0],L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L;for(const[k,u,len,c0]of[['s',13.5,12.6,'#f4f4f0'],['y',33.5,12.4,'#f7f7f3']]){const q=(1.9+len/2)/K;boats[k].push(at(a+ux*u+uy*q,b+uy*u-ux*q,0,{ry:Math.atan2(ux,uy),s:len/10,c:c0,t:6}))}}
 inst(gCat,bob,cats);if(bigs[0].length)inst(gNavy,bob,bigs[0]);if(bigs[1].length)inst(gWhite,bob,bigs[1]);
 {const p=[];for(const[k,o]of[...boats.y.map(o=>[5,o]),...boats.s.map(o=>[5,o]),...bigs.flat().map(o=>[11,o])]){const c=Math.cos(o.ry),n=-Math.sin(o.ry),L=k*o.s*.93;for(const q of[-1,1])p.push(o.x+c*L,1.25*(k>9?1.5:1)*o.s*(k>9?1.6:1),o.z+n*L,o.x+c*(L+1.5)-n*q*.45,-.5,o.z+n*(L+1.5)+c*q*.45)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));const m=new T.LineSegments(g,new T.LineBasicMaterial({color:'#39444a',transparent:true,opacity:.55}));m.frustumCulled=false;sc.add(m);sets.push(b=>m.visible=b>8.4)}
 inst(gYacht,bob,boats.y);inst(gSail,bob,boats.s.filter((o,i)=>i%5<3));inst(gSail2,bob,boats.s.filter((o,i)=>i%5>2));inst(gOpen,bob,boats.o.filter((o,i)=>i%5<3));inst(gOpen2,bob,boats.o.filter((o,i)=>i%5>2));
@@ -650,9 +652,9 @@ const trailMesh=new T.Mesh(wg,trailM);trailMesh.frustumCulled=false;trailMesh.vi
 // ---------- guida ----------
 const B={x:0,z:0,a:0,v:0,r:0,roll:0,pitch:0,step:0,t:0,msg:0,cy:0,look:0},key={l:0,r:0,u:0,d:0},GO=V(...BT.go);trailM.uniforms.bs.value=BT.s;function pickBoat(k){bk=k;BT=BOATS[k];hero.geometry=BT.g;GO.copy(V(...BT.go));trailM.uniforms.bs.value=BT.s;try{localStorage.setItem('barca',k)}catch(e){}trail.length=0;$('boat').textContent=k==='vela'?'Yacht':'Vela';$('boat').setAttribute('aria-label',k==='vela'?'Passa allo yacht':'Passa alla barca a vela');if(hit(B.x+Math.cos(B.a)*BT.h,B.z+Math.sin(B.a)*BT.h)||hit(B.x-Math.cos(B.a)*BT.h,B.z-Math.sin(B.a)*BT.h))start()}
 // pontili e banchine dove ci si puo' ormeggiare
-// dieci ormeggiatori in divisa: due in testa al primo pontile, gli altri sui pontili seguenti. Solo loro salutano
+// dieci ormeggiatori in divisa: due davanti ai due posti liberi del primo pontile, gli altri sui pontili seguenti. Solo loro salutano
 {const l=[];PIERS.forEach(([a,b,c,d],pi)=>{const L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,put=(u,q,R)=>l.push({x:X(a+ux*u-uy*q),z:Z(b+uy*u+ux*q),y:1.13,r0:Math.atan2(-ux*Math.sign(q||1),-uy*Math.sign(q||1)),R,pi});
-  if(pi===0){put(1.6,-1.2,95);put(6.5,-1.2,95)}else put(1.6,1.1,85);
+  if(pi===0){put(44,-1.5,110);put(54.2,-1.5,110)}else put(1.6,1.1,85);
   if(pi>0&&pi<4)for(const g of[-1,1]){let last=-30,n=l.filter(o=>o.pi===pi).length-1;for(let u=14;u<L-20&&n<1;u+=2){if(u-last<44)continue;let ok=true;for(const e of[-4.5,0,4.5])for(const q of[7,13,20,25])if(hit(X(a+ux*(u+e)-uy*q*g),Z(b+uy*(u+e)+ux*q*g))){ok=false;break}if(ok){put(u+5.6,1.5*g,62);last=u;n++}}}});
  const c=['#ff6a13','#22395c','#f4f4f0'],mt=vc({roughness:.8}),sl=q=>[part(cyl(.058,.05,.32,8),c[0],0,1.24,.245*q),part(cyl(.04,.036,.28,8),'#c98f6b',.04,.96,.25*q,0,0,.2)],arm=[part(cyl(.058,.05,.3,8),c[0],0,-.15,0),part(cyl(.044,.038,.32,8),'#c98f6b',0,-.45,0),part(new T.SphereGeometry(.055,8,6).scale(.6,1.35,1.1),'#c98f6b',0,-.66,0)];
  const b=new T.InstancedMesh(merge0(person(0,...c).concat(sl(-1))),mt,l.length),a=new T.InstancedMesh(merge0(arm),mt,l.length);for(const m of[b,a]){m.frustumCulled=false;add(m);sets.push(t=>m.visible=t>6)}folk.push({b,a,l:l.map((o,j)=>({...o,s:1.22,r:o.r0,k:0,ph:j*1.9}))});folkOn=2}
