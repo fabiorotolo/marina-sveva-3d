@@ -653,8 +653,8 @@ const MO=[...PIERS.map((p,i)=>[p[0],p[1],p[2],p[3],'al '+['primo','secondo','ter
 function start(){B.n=0;B.ok=false;B.hold=0;B.rv=0;B.sail=undefined;const a=Math.atan2(175,-390);Object.assign(B,{x:X(1480),z:Z(205),a,v:4,r:0,step:0,t:0,msg:0,cy:a,look:0});trail.length=0;$('again').hidden=true}
 const VX=1.4;// velocita' reale rispetto ai nodi segnati
 function steer(dt){const inP=calm(B.x,B.z)>.75,mx=inP?BT.vp:BT.vm;const g=key.u-key.d,dock=false;B.t+=dt;
- const want=dock?0:g>0?mx*g:g<0?(B.v>.3?0:-1.8*Math.max(.35,-g)):0;B.v+=(want-B.v)*(1-Math.exp(-dt*(g?(g<0?1.4:.75):.36)));B.r+=((key.r-key.l)-B.r)*(1-Math.exp(-dt*3.5));
- if(!dock)B.a+=B.r*dt*1.2*BT.turn*(.16+.5*cl(Math.abs(B.v)/4))*(B.v<-.2?-1:1);
+ const want=dock?0:g>0?mx*g:g<0?(B.v>.3?0:-1.8*Math.max(.35,-g)):0;B.v+=(want-B.v)*(1-Math.exp(-dt*(g?(g<0?1.4:.75):.36)));{const w=key.r-key.l;B.r+=(w-B.r)*(1-Math.exp(-dt*(touchUI?(Math.abs(w)>Math.abs(B.r)?1.7:2.6):3.5)))}
+ if(!dock)B.a+=B.r*dt*1.2*BT.turn*(.16+.5*cl(Math.abs(B.v)/4))*cl((B.v+.2)/.3,-1,1);
  const c=Math.cos(B.a),s=Math.sin(B.a),nx=B.x+c*B.v*VX*dt,nz=B.z+s*B.v*VX*dt;let bad=false;for(const[f,q]of[[BT.h,0],[BT.h*.47,BT.b],[BT.h*.47,-BT.b],[-BT.h,BT.b*.95],[-BT.h,-BT.b*.95]])if(hit(nx+c*f-s*q,nz+s*f+c*q))bad=true;
  if(bad){let was=false;for(const[f,q]of[[BT.h,0],[-BT.h,0]])if(hit(B.x+c*f,B.z+s*f))was=true;if(was){B.x-=c*.04*Math.sign(B.v||1);B.z-=s*.04*Math.sign(B.v||1)}if(Math.abs(B.v)>.6){B.msg=2.5;TX.hit=Math.abs(B.v)>3?'Piano! Hai toccato.':'Toccato: prova a marcia indietro.'}B.v*=-.35}
  else if(nx<-650||nx>690||nz<-640){B.v*=.9;B.a+=dt*1.2;B.msg=2;TX.hit='Troppo al largo: si torna verso il porto.'}else{B.x=nx;B.z=nz}
@@ -922,10 +922,10 @@ const setFree=v=>mode(v?'free':'tour');
 for(const[i,k]of[['kl','l'],['kr','r'],['ku','u'],['kd','d']]){const b=$(i),f=v=>e=>{e.preventDefault();key[k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);f(1)(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=f(0);b.oncontextmenu=e=>e.preventDefault()}
 // telefono: un solo comando rotondo, si guida con il pollice
 const touchUI=matchMedia('(pointer:coarse)').matches;if(touchUI)$('pad').classList.add('touch');
-{const b=$('stick'),n=$('knob');let id=null;const R0=44,set=(x,y)=>{const l=Math.hypot(x,y),k=l>R0?R0/l:1;x*=k;y*=k;n.style.transform=`translate(${x}px,${y}px)`;// curva dolce: piccoli movimenti del dito = piccole correzioni; solo il timone, il gas resta pronto
-const f=(v,z,e,m)=>{const a=Math.abs(v)/R0;return a<z?0:Math.sign(v)*m*Math.pow(Math.min(1,(a-z)/(.97-z)),e)},h=f(x,.22,1.7,Wk.on?.6:mix(.85,.62,cl(Math.abs(B.v)/4))),v=(a=>a<.2?0:-Math.sign(y)*Math.min(1,(a-.2)/.5))(Math.abs(y)/R0);key.r=Math.max(0,h);key.l=Math.max(0,-h);key.u=Math.max(0,v);key.d=Math.max(0,-v)},
-  mv=e=>{if(e.pointerId!==id)return;e.preventDefault();const q=b.getBoundingClientRect();set(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2)},up=e=>{if(id===null||e&&e.pointerId!==id)return;id=null;b.classList.remove('on');set(0,0)};
- b.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;b.setPointerCapture(id);b.classList.add('on');mv(e)};b.onpointermove=mv;b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>up())}
+{const b=$('stick'),n=$('knob');let id=null,ox=0;const R0=44,set=(x,y)=>{const l=Math.hypot(x,y),k=l>R0?R0/l:1;x*=k;y*=k;n.style.transform=`translate(${x}px,${y}px)`;// curva dolce: piccoli movimenti del dito = piccole correzioni; solo il timone, il gas resta pronto
+const f=(v,z,e,m)=>{const a=Math.abs(v)/R0;return a<z?0:Math.sign(v)*m*Math.pow(Math.min(1,(a-z)/(.97-z)),e)},h=f(x,.16+.14*Math.abs(y)/R0,1.6,Wk.on?.55:mix(.8,.5,cl(Math.abs(B.v)/4))),v=(a=>a<.2?0:-Math.sign(y)*Math.min(1,(a-.2)/.5))(Math.abs(y)/R0);key.r=Math.max(0,h);key.l=Math.max(0,-h);key.u=Math.max(0,v);key.d=Math.max(0,-v)},
+  mv=e=>{if(e.pointerId!==id)return;e.preventDefault();const q=b.getBoundingClientRect();set(e.clientX-q.left-q.width/2-ox,e.clientY-q.top-q.height/2)},up=e=>{if(id===null||e&&e.pointerId!==id)return;id=null;b.classList.remove('on');set(0,0)};
+ b.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;b.setPointerCapture(id);b.classList.add('on');const q=b.getBoundingClientRect();ox=cl(e.clientX-q.left-q.width/2,-26,26);mv(e)};b.onpointermove=mv;b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();addEventListener('blur',()=>up())}
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};for(const[n,v]of[['keydown',1],['keyup',0]])addEventListener(n,e=>{const k=KM[e.key];if(k&&drive){key[k]=v;e.preventDefault()}});addEventListener('blur',()=>{key.l=key.r=key.u=key.d=0});
 const pt=new Map();const TAGS=[['Distributore nautico',552,104,8],['Travel lift e cantiere',420,120,14],['House 21',744,315,10],['DADA Suites',803,308,10],['Bar Onda marina',692,492,8]].map(([n,x,y,h])=>{const e=document.createElement('b');e.textContent=n;$('tags').append(e);return{e,v:V(x,y,h)}});
 // dita e mouse
