@@ -168,7 +168,7 @@ const tex=(c)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.a
 function slab(pts,h,mat,b){const s=new T.Shape(pts.map(p=>new T.Vector2(X(p[0]),-Z(p[1])))),g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)/K+CX-b[0])/(b[2]-b[0]),1-(p.getZ(i)/K+CY-b[1])/(b[3]-b[1]));return new T.Mesh(g,mat)}
 const PARK=[[700,617,92,0],[700,650,92,0],[708,690,46,0],[677,565,46,0],[719,385,38,0],[711,411,38,0],[709,435,46,0],[545,632,86,0],[556,667,92,0],[383,262,72,1],[331,262,86,1],[306,326,46,1],[351,335,46,1]];
 const QX=-.354,QY=.935;// direzione della banchina ovest
-const BEDS=[[655,606,10,22],[660,642,10,22],[668,682,10,18],[545,646,84,4],[625,662,30,24],[688,445,16,20],[727,482,10,26],[712,572,12,34],[330,322,7,34],[297,438,16,52],[728,310,8,20]];
+const BEDS=[[655,606,10,22,'#dcdad2'],[660,642,10,22],[668,682,10,18],[545,646,84,4],[625,662,30,24],[688,445,16,20],[727,482,10,26],[712,572,12,34],[330,322,7,34],[297,438,16,52],[728,310,8,20]];
 const pb=[250,30,1100,750];{const[c,g]=cvs(3072,2602,...pb);g.fillStyle='#cfccc3';g.fillRect(250,30,850,720);
  for(let i=0;i<2600;i++){g.fillStyle=R()<.5?'#c3bfb522':'#dedbd333';g.fillRect(R(250,1100),R(30,750),R(3,26),R(3,26))}
  g.fillStyle='#aeaba4';poly(g,[[385,92],[500,100],[434,143],[412,205],[362,190]]);g.fill();
@@ -176,7 +176,7 @@ const pb=[250,30,1100,750];{const[c,g]=cvs(3072,2602,...pb);g.fillStyle='#cfccc3
  const rot=(x,y,q,f)=>{g.save();g.translate(x,y);g.rotate(q?Math.atan2(QY,QX):Math.atan2(DY,DX));f();g.restore()};
  for(const[x,y,l,q]of PARK)rot(x,y,q,()=>{g.fillStyle='#a5a39d';g.fillRect(-l/2-1,-6,l+2,12);g.fillStyle='#f3f2ec';for(let s=-l/2;s<=l/2+.1;s+=5.2)g.fillRect(s-.25,-5.5,.5,11)});
  g.fillStyle='#f3f2ec';for(let i=0;i<6;i++)rot(484+i*.95,644+i*3.1,0,()=>g.fillRect(-5.5,-.75,11,1.5));g.save();poly(g,[[492,606],[506,610],[503,621],[491,617]]);g.clip();for(let i=0;i<8;i++){g.save();g.translate(486+i*3.6,614);g.rotate(.7);g.fillRect(-.6,-14,1.2,28);g.restore()}g.restore();for(const[x,y]of[[540,674],[600,692],[660,708],[400,640]]){g.beginPath();g.arc(x,y,2.6,0,7);g.fillStyle='#c65a50';g.fill();g.beginPath();g.arc(x,y,2,0,7);g.fillStyle='#f3f2ec';g.fill()}
- for(const[x,y,w,h]of BEDS)rot(x,y,0,()=>{g.fillStyle='#ece9df';g.beginPath();g.ellipse(0,0,w/2+1,h/2+1,0,0,7);g.fill();g.fillStyle='#6f9150';g.beginPath();g.ellipse(0,0,w/2,h/2,0,0,7);g.fill()});
+ for(const[x,y,w,h,bc]of BEDS)rot(x,y,0,()=>{g.fillStyle='#ece9df';g.beginPath();g.ellipse(0,0,w/2+1,h/2+1,0,0,7);g.fill();g.fillStyle=bc||'#6f9150';g.beginPath();g.ellipse(0,0,w/2,h/2,0,0,7);g.fill()});
  poly(g,LAND);g.strokeStyle='#e9e6dc';g.lineWidth=2.4;g.stroke();
  var port=add(slab(LAND,1.7,[grain(new T.MeshStandardMaterial({map:tex(c),roughness:.9})),grain(flat('#a9a598'),.8)],pb))}
 const BEACH=[[790,335],[775,350],[748,390],[750,480],[772,530],[786,522],[776,470],[780,405],[806,366],[822,350]];add(slab(BEACH,.75,flat('#e9d9b2'),pb),0);
@@ -312,7 +312,7 @@ for(let a=-1300;a<700;a+=R(50,120)){const[x,y]=road(a,R()<.5?3:12);cars.push(at(
 inst(gCar,vc(),cars);
 const palms=[];for(let a=-900;a<700;a+=19)for(const b of[-2.5,22]){if(b>0&&R()<.5||a>-34&&a<8)continue;const[x,y]=road(a,b);palms.push(at(x,y,1.1,{s:R(.8,1.15),ry:R(6),t:4+Math.abs(a-100)/900}))}
 for(const[x,y]of[[655,600],[660,638],[668,680],[640,655],[612,672],[688,440],[727,478],[712,560],[716,585],[728,305],[298,428],[298,445],[752,600],[590,656]])palms.push(at(x,y,1.7,{s:R(.7,.95),ry:R(6),t:5.5+R(1)}));
-inst(gPalm,vc(),palms);
+palms.splice(palms.findIndex(o=>o.x===X(655)&&o.z===Z(600)),1);inst(gPalm,vc(),palms);
 const trees=[];for(let i=0;i<700;i++){const[x,y]=road(R(-1700,1900),R()<.5?R(35,420):R(430,1250));if(onLand(x,y-12))trees.push(at(x,y,1,{s:R(.7,1.6),ry:R(6),t:.1}))}inst(gTree,vc(),trees);
 // ombrelloni sulla spiaggia
 const umb=[],bed=[];for(let j=0;j<9;j++)for(let x=-620;x<262-j*2;x+=9.5){const y=coastY(x)+15+j*8.6;if(R()<.05||y>690+.348*(x-500)-46)continue;umb.push(at(x,y,1.1,{c:pick(['#f3efe4','#e9e2d2','#f7f5ee']),t:6+R(1.4)}));for(const q of[-1.6,1.6])bed.push(at(x+q,y+1.4,1.1,{c:'#f4f2ea',t:6.4+R(1.2),ry:.2}))}
@@ -529,7 +529,29 @@ const canLand=()=>drive&&!Wk.on&&Math.abs(B.v)<.5&&B.step>0;
 function land(tx,tz){const p=shore(tx,tz);if(!p){B.msg=3;TX.hit='Troppo lontano: accosta ancora un po’.';return}Object.assign(Wk,{on:true,x:p[0],z:p[1],y:ground(...p),v:0,to:null,run:0});Wk.a=Wk.cy=Math.atan2(p[1]-B.z,p[0]-B.x);B.v=0;B.msg=0;TX.hit='';B.on=false;B.bk=false;B.rv=0;key.l=key.r=key.u=key.d=0;walkUI()}
 function aboard(){Wk.on=false;walker.visible=false;B.cy=B.a;B.look=0;key.l=key.r=key.u=key.d=0;walkUI()}
 function walkUI(){const w=Wk.on;walker.visible=w;$('land').textContent=w?'Torna a bordo':'Scendi a terra';$('boat').hidden=w||!drive;$('again').hidden=w||!drive||B.step<1;TX.see=w?'Tocca un punto per andarci, trascina per girarti.':'';if(!w)tip()}
-const PLN=[[PIERS,['Primo','Secondo','Terzo','Quarto','Quinto','Sesto']]],SPOT=[['Travel lift e cantiere',410,120,22],['Distributore nautico',552,104,16],['Davanti al veliero',607,96,14],['Sotto la scritta Benvenuti a Marina Sveva',680,92,26],['Fanale verde',1034,309,22],['House 21 e DADA Suites',785,292,26],['Bar Onda marina',692,492,24],['Insegna del porto',491,628,14],['Case galleggianti',360,350,16],['Spiaggia',120,430,60],['Piazza della vasca',606,811,24],['Fanale rosso',806,272,12]];
+// aiuola del parcheggio: barchetta sui sassi bianchi, anfore e vasi fioriti
+{const G=new T.Group(),h1=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)},l=[],A0=5.75,B0=2.75;
+ for(let i=0;i<44;i++){const a=i/44*6.2832,x=Math.cos(a)*A0,z=Math.sin(a)*B0,tx=-Math.sin(a)*A0,tz=Math.cos(a)*B0;l.push(part(box(Math.hypot(tx,tz)*.1428+.06,.2,.16),'#b9b5ab',x,.08,z,0,Math.atan2(-tz,tx),0))}
+ // scafo: verde, celeste e chiglia grigia, interno bianco col fondo blu
+ const N=18,L=3.7,bt=[],lv=[[1,0,'#f4f1ea'],[1.03,-.05,'#1c2320'],[1,-.09,'#0f7044'],[.9,-.33,'#4a9bd6'],[.62,-.56,'#7d8790'],[.05,-.74,'#7d8790']];
+ const st=t=>({w:.8*Math.pow(1-Math.pow(t,2.7),.62)*(.9+.1*Math.min(1,t*4)),h:.86+.2*t*t,x:-L/2+L*t}),pt=(t,k)=>{const o=st(t),q=lv[k];return[o.x-(t>.8?(t-.8)*-q[1]*1.9:0),Math.max(.1+.2*Math.pow(t,6),o.h+q[1]),o.w*q[0]]};
+ for(let i=0;i<N;i++)for(let k=0;k<5;k++){const a=pt(i/N,k),b=pt((i+1)/N,k),c=pt((i+1)/N,k+1),d=pt(i/N,k+1),m=v=>[v[0],v[1],-v[2]];bt.push(part(tris(quad(a,b,c,d)),lv[k][2]),part(tris(quad(m(b),m(a),m(d),m(c))),lv[k][2]))}
+ for(let i=0;i<N;i++){const a=st(i/N),b=st((i+1)/N),q=(o,f,y)=>[Math.min(o.x,L/2-.16*(1-f)*3),y===undefined?o.h:y,Math.max(0,o.w-(1-f))];for(const g of[1,-1]){const m=v=>[v[0],v[1],v[2]*g],A=m(q(a,1)),B2=m(q(b,1)),C=m(q(b,.84)),D=m(q(a,.84)),E=m(q(b,.74,.36)),F=m(q(a,.74,.36));bt.push(part(tris(quad(A,B2,C,D)),'#f6f3ec'),part(tris(quad(D,C,E,F)),'#e9e6de'));if(i<N-1)bt.push(part(tris(quad(F,E,[E[0],.36,0],[F[0],.36,0])),'#2563a8'))}}
+ {const o=st(0);bt.push(part(tris([...lv.slice(0,5).flatMap((_,k)=>{const a=pt(0,k),b=pt(0,k+1);return quad([a[0],a[1],a[2]],[a[0],a[1],-a[2]],[b[0],b[1],-b[2]],[b[0],b[1],b[2]])})]),'#f1eee6'),part(box(.42,.36,1.0),'#f1eee6',-L/2+.24,.56,0),part(box(.34,.07,1.2),'#efece4',-.15,.68,0),part(box(.3,.07,.98),'#efece4',.75,.7,0),part(box(.06,.05,.18),'#1a1c1e',1.55,1.06,0))}
+ for(const q of[-1,1]){bt.push(part(cyl(.018,.018,1.15,6),'#b9bec0',-L/2+.1,1.35,q*.66,q*.18,0,.3));bt.push(part(tris([[-L/2-.07,1.9,q*.76],[-L/2+.02,1.4,q*.7],[-L/2-.46,1.42,q*.86],[-L/2-.07,1.9,q*.76],[-L/2-.46,1.42,q*.86],[-L/2-.5,1.72,q*.9]]),'#fbfbf8'))}
+ const bg=merge(bt);bg.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(.09,-.55,-.02)).setPosition(.35,-.02,.05));
+ // anfore, vaso, fiori, cespugli
+ const fio=(x,y,z,R0,n)=>{for(let i=0;i<n;i++){const a=h1(i+x*9)*6.28,q=Math.sqrt(h1(i+z*7+50)),v=h1(i+91),px=x+Math.cos(a)*q*R0,pz=z+Math.sin(a)*q*R0,py=y+(1-q*q)*R0*.75+v*.05;l.push(part(new T.IcosahedronGeometry(i%3?.05:.085,0),i%3?['#e0559a','#d63384','#f08fbb'][i%5%3]:['#4c7a35','#5f8f42'][i%2],px,py,pz))}};
+ const anf=(x,z,ry,c)=>{const pr=[[.02,-.62],[.2,-.6],[.31,-.3],[.34,.05],[.3,.34],[.18,.5],[.15,.62],[.22,.7]].map(q=>new T.Vector2(...q));l.push(part(new T.LatheGeometry(pr,20).rotateZ(Math.PI/2),c,x,.34,z,0,ry,0));for(let i=0;i<5;i++)l.push(part(new T.TorusGeometry(.335-.012*Math.abs(i-2),.016,5,20).rotateY(Math.PI/2),c,x+Math.cos(ry)*(i*.13-.2),.34,z-Math.sin(ry)*(i*.13-.2),0,ry,0));fio(x,.55,z,.36,60)};
+ anf(-2.6,1.1,.5,'#f0c81e');anf(3.7,-.9,-.7,'#f1efe6');l.push(part(cyl(.36,.27,.34,18),'#efe9d2',2.15,.2,1.5));fio(2.15,.34,1.5,.36,70);
+ for(const[x,z]of[[-3.7,.95],[-3.75,-.75]])for(let i=0;i<34;i++){const a=i*2.4,e=.35+1.05*h1(i+x*3+z),Lq=.62+.35*h1(i+7);const c=Math.cos(a)*Math.cos(e),n=Math.sin(a)*Math.cos(e),k=Math.sin(e),w=.022;l.push(part(tris([[x-n*w,.08,z+c*w],[x+n*w,.08,z-c*w],[x+c*Lq,.1+k*Lq,z+n*Lq]]),i%3?'#6d2433':'#8c3a45'))}
+ for(let j=0;j<15;j++){const a=j*.43+2.2,x=Math.cos(a)*(j<9?4.6:3.3)*(j%2?1:.93),z=Math.sin(a)*2.05;if(Math.hypot(x-2.15,z-1.5)<.8||Math.hypot(x-3.7,z+.9)<.9||Math.hypot(x+2.6,z-1.1)<.8)continue;for(let i=0;i<16;i++)l.push(part(new T.IcosahedronGeometry(.1+.05*h1(i+j),0),['#5b8b3e','#7fa650','#a9b95a','#4a7434'][(i+j)%4],x+(h1(i*3+j)-.5)*.42,.14+h1(i*5+j)*.3,z+(h1(i*7+j)-.5)*.42))}
+ for(let i=0;i<3;i++)l.push(part(box(.62,.05,.5),'#4f97cf',-1.9+i*.8,.12,-1.75+i*-.12,0,.1*i,0));for(let i=0;i<3;i++)l.push(part(new T.TorusGeometry(.36+.05*i,.022,5,26).rotateX(Math.PI/2),'#c9b765',.95+i*.07,.1+.03*i,-1.75+i*.05));
+ for(const g of[bg,merge0(l)]){const m=new T.Mesh(g,vc({roughness:.55}));m.castShadow=m.receiveShadow=true;G.add(m)}
+ // sassi bianchi e corteccia
+ const n=3300,im=new T.InstancedMesh(new T.SphereGeometry(1,6,5),flat('#fff',{roughness:.7}),n),M=new T.Matrix4(),E=new T.Euler(),Qq=new T.Quaternion(),c=new T.Color();for(let i=0;i<n;i++){const a=h1(i+3)*6.2832,q=Math.sqrt(h1(i+5000)),x=Math.cos(a)*q*(A0-.12),z=Math.sin(a)*q*(B0-.12),bk2=x<-3.1,k=.05+.05*h1(i+900);M.compose(new T.Vector3(x,.035+.02*h1(i+70),z),Qq.setFromEuler(E.set(h1(i)*6,h1(i+1)*6,h1(i+2)*6)),new T.Vector3(k*1.35,k*.75,k*(bk2?.45:1)));im.setMatrixAt(i,M);const v=.8+.2*h1(i+40);im.setColorAt(i,bk2?c.set(['#5a3a28','#6f4a33','#452c1f'][i%3]):c.setRGB(v,v,v*.985))}im.receiveShadow=true;G.add(im);
+ G.position.set(X(655),1.7,Z(606));G.rotation.y=-(.3047+Math.PI/2);sc.add(G);BLK.push({x:X(655),z:Z(606),ry:G.rotation.y,hx:5.3,hz:2.3});sets.push(b=>{const k=ss(5.6,6.4,b);G.visible=k>0;G.scale.setScalar(k||.001)})}
+const PLN=[[PIERS,['Primo','Secondo','Terzo','Quarto','Quinto','Sesto']]],SPOT=[['Travel lift e cantiere',410,120,22],['Distributore nautico',552,104,16],['Davanti al veliero',607,96,14],['Sotto la scritta Benvenuti a Marina Sveva',680,92,26],['Fanale verde',1034,309,22],['House 21 e DADA Suites',785,292,26],['Bar Onda marina',692,492,24],['Aiuola con la barchetta',655,606,9],['Insegna del porto',491,628,14],['Case galleggianti',360,350,16],['Spiaggia',120,430,60],['Piazza della vasca',606,811,24],['Fanale rosso',806,272,12]];
 function place(){const x=Wk.x/K+CX,y=Wk.z/K+CY;for(const[n,a,b,d]of SPOT)if(Math.hypot(x-a,y-b)*K<d)return n;for(let i=0;i<6;i++)if(segD(PIERS[i],x,y)<1.6)return PLN[0][1][i]+' pontile';if(segD([421,216,...wp(332,0)],x,y)<1.8)return'Pontile ovest';return inPoly(LAND,x,y)?'Banchina':'Lungomare'}
 function walk(dt){let f=key.u-key.d,t=key.r-key.l;if(f||t)Wk.to=null;if(Wk.to){const dx=Wk.to[0]-Wk.x,dz=Wk.to[1]-Wk.z,d=Math.hypot(dx,dz);if(d<.35||Wk.stuck>1){Wk.to=null;Wk.stuck=0}else{let e=Math.atan2(dz,dx)-Wk.a;e=Math.atan2(Math.sin(e),Math.cos(e));Wk.a+=e*(1-Math.exp(-dt*6));f=Math.abs(e)<1?1:.2}}
  Wk.a+=t*dt*1.9;Wk.run=f>0?Wk.run+dt:0;const want=f>0?f*mix(1.7,4.2,ss(1.2,3,Wk.run)):f<0?-1.1:0;Wk.v+=(want-Wk.v)*(1-Math.exp(-dt*8));const c=Math.cos(Wk.a),n=Math.sin(Wk.a),mx=c*Wk.v*dt,mz=n*Wk.v*dt;const x0=Wk.x,z0=Wk.z;
@@ -664,32 +686,40 @@ function setTod(t){if(!drive&&!free)dawn=0;if(Math.abs(t-tod)<.0005&&dawn===dawn
 // ---------- regia ----------
 const SH=[
  {k:0,d:11,t:'Il porto prende forma',x:'Scogliera, molo, pontili e barche si montano sull’acqua, sulla pianta vera del porto.'},
- {k:1,d:9,t:'Sei pontili',x:'La camera scende tra le barche ormeggiate: 446 posti, per scafi fino a 30 metri.'},
- {k:2,d:11,t:'Il travel lift al lavoro',x:'Uno yacht esce dall’acqua sulle fasce e va in cantiere. Accanto, la gru solleva un gommone.'},
- {k:3,d:13,t:'L’ingresso in porto',x:'Fanale verde a dritta, rosso a sinistra: dietro il molo il mare si calma.'},
- {k:5,d:9,t:'Benvenuti a Marina Sveva',x:'La scritta sul muraglione accoglie chi arriva dal mare. Canale 10 del VHF e si va all’ormeggio.'},
- {k:6,d:8,t:'L’ingresso da terra',x:'L’insegna sullo spigolo della banchina, appena passato il cancello.'},
- {k:4,d:13,t:'Si accendono le luci',x:'Il sole cala dietro la costa e il porto passa dal giorno alla sera.'}],NI=SH.length-1;
+ {k:6,d:8,t:'Si entra dal cancello',x:'L’insegna sullo spigolo della banchina: il giro comincia da qui.'},
+ {k:7,d:9,t:'La barchetta nell’aiuola',x:'Subito dentro, al parcheggio: sassi bianchi, anfore fiorite e una barchetta verde e celeste.'},
+ {k:8,d:9,t:'Le casette galleggianti',x:'Sul pontile di ponente si dorme sull’acqua.'},
+ {k:2,d:12,t:'La gru e il travel lift',x:'Uno yacht esce dall’acqua sulle fasce e va in cantiere. Accanto, la gru solleva un gommone.'},
+ {k:1,d:10,t:'Lungo il pontile',x:'Si cammina tra le poppe ormeggiate: i pontili sono sei.'},
+ {k:9,d:9,t:'Il veliero in legno',x:'Due alberi e lo scafo scuro, ormeggiato sotto il muraglione.'},
+ {k:10,d:11,t:'Tutto il porto dall’alto',x:'Pontili, banchina, muraglione e, in fondo, l’uscita verso il mare.'},
+ {k:5,d:11,t:'Si molla l’ormeggio',x:'La barca passa davanti alla scritta sul muraglione: Benvenuti a Marina Sveva.'},
+ {k:3,d:20,t:'Tra i fanali, verso il largo',x:'Uscendo il verde resta a sinistra e il rosso a dritta. Poi è mare aperto.'}],NI=SH.length-1;
 let acc=0;for(const s of SH){s.a=acc;acc+=s.d}const TOT=acc;
 const P=new T.Vector3(),Q=new T.Vector3(),P2=new T.Vector3(),Q2=new T.Vector3(),ez=u=>u*u*(3-2*u)*.5+u*.5,tall=()=>cam.aspect<.8;
 const ab=(o,a,b,u)=>o.set(X(mix(a[0],b[0],u)),mix(a[1],b[1],u),Z(mix(a[2],b[2],u)));
 function shot(i,u,p,q){const e=ez(cl(u));
  if(i===0){const a=mix(-.55,-1.75,e),r=mix(430,340,e)*(tall()?1.12:1);p.set(Math.cos(a)*r,mix(150,118,e),Math.sin(a)*r-10);q.set(X(610),0,Z(330))}
- else if(i===1){ab(p,[300,34,660],[480,17,235],e);ab(q,[520,0,470],[760,3,300],e)}
- else if(i===2){ab(p,[586,16,170],[520,15,172],e);ab(q,[mix(474,424,ss(.3,.62,u)),7,mix(136,120,ss(.3,.62,u))],[426,8.5,174],ss(.6,.92,u))}
- else if(i===5){setHero(.74+.26*u);p.set(mix(66,45,e),mix(5.4,4.1,e),mix(-82,-93,e));q.set(mix(40,24,e),5.3,mix(-147,-145,e))}
- else if(i===6){p.set(mix(-49.5,-52.2,e),mix(4.6,3.2,e),mix(144,126,e));q.set(-54.4,mix(4,3.9,e),112)}
- else if(i===3){setHero(u*.74);const s=mix(1,.8,e);const D=bk==='vela'?.74:1;p.copy(hp).addScaledVector(hd,-52*s*D);p.x-=hd.z*-16;p.z-=hd.x*16;p.y=mix(15,26,e);q.copy(hp).addScaledVector(hd,16);q.y=bk==='vela'?4.5:3;const w=ss(.5,.72,u);if(w<1){const ax=X(mix(930,915,u*2)),az=Z(mix(388,366,u*2));p.set(mix(ax,p.x,w),mix(7.5,p.y,w)+Math.sin(w*Math.PI)*6,mix(az,p.z,w));q.set(mix(mix(X(1034),hp.x,.62),q.x,w),mix(4.6,q.y,w),mix(mix(Z(309),hp.z,.62),q.z,w))}}
- else{ab(p,[960,60,900],[640,96,960],e);ab(q,[640,4,380],[545,8,200],e)}}
+  else if(i===6){p.set(mix(-52,-52.2,e),mix(6.5,3.2,e),mix(160,126,e));q.set(-54.4,mix(4.4,3.9,e),112)}
+  else if(i===7){const f=tall()?1.25:1;p.set(27.5+mix(-11,-5.2,e)*f,mix(6.4,3.5,e),103+mix(8.5,6.6,e)*f);q.set(27.6,2.3,103)}
+  else if(i===8){const f=tall()?1.3:1;p.set(-107+mix(24,15,e)*f,mix(9,4.4,e),-26+mix(44,27,e)*f);q.set(-107.5,2.6,-26)}
+  else if(i===2){ab(p,[586,16,170],[520,15,172],e);ab(q,[mix(474,424,ss(.3,.62,u)),7,mix(136,120,ss(.3,.62,u))],[426,8.5,174],ss(.6,.92,u))}
+  else if(i===1){const[a,b,c,d]=PIERS[0],k=mix(-.1,.52,e),g=k+.3;p.set(X(mix(a,c,k)),mix(8.5,4.1,ss(0,.35,u)),Z(mix(b,d,k)));q.set(X(mix(a,c,g)),2.7,Z(mix(b,d,g)))}
+  else if(i===9){const f=tall()?1.3:1;p.set(X(mix(668,572,e)),mix(6.5,3.6,e),-157+mix(46,37,e)*f);q.set(X(607),6.4,-157)}
+  else if(i===10){const a=mix(-2.3,-.75,e),z=mix(250,285,e)*(tall()?1.25:1);p.set(20+Math.cos(a)*z,mix(95,120,e),-20+Math.sin(a)*z);q.set(5,0,-30)}
+  else if(i===5){out(mix(.95,.83,u));p.set(mix(24,70,e),mix(5.2,6.2,e),mix(-107,-104,e));q.set(mix(16,60,e),5.4,-148)}
+  else{out(mix(.83,.4,u*(.75+.25*u)));const f=ss(.62,1,u),b=mix(30,95,f)*(tall()?1.1:1),z=ss(0,.12,u);p.copy(hp).addScaledVector(hd,-b);p.x-=hd.z*-9;p.z-=hd.x*9;p.y=mix(8,24,f);q.copy(hp).addScaledVector(hd,14);q.y=4;q.lerp(P2.set(X(806),6,Z(272)),.42*(1-ss(.2,.4,u)))}}
+// uscita dal porto: stesso percorso dell'entrata, al contrario
+function out(w){if(free||drive)return;way.getPointAt(w,hp);way.getTangentAt(w,hd);hd.negate();rig(.05,w<.84,Math.atan2(hd.z,hd.x));hero.position.copy(hp);hero.position.y=.08*Math.sin(uT.value*1.3);hero.rotation.y=Math.atan2(-hd.z,hd.x);hero.rotation.z=.03;plank.rotation.z=-1.42;wake.position.copy(hp);wake.rotation.y=hero.rotation.y}
 let time=0,play=true,free=false,drive=false,intro=true,eve=0,eveT=0,cur=-1,sP=new T.Vector3(),sQ=new T.Vector3();
 const orb={th:.9,ph:.95,r:330,x:X(600),z:Z(330)},goal={...orb};
 function state(t){let i=SH.findIndex(s=>t<s.a+s.d);if(i<0)i=SH.length-1;const u=(t-SH[i].a)/SH[i].d,K0=SH[i].k,KP=i?SH[i-1].k:-1,b=i===0?t:99;
  for(const f of sets)f(b);port.position.y=-2.2*(1-ss(.2,1.6,b));for(const[m,t0]of decks){const k=ss(t0,t0+1.3,b);m.scale.x=Math.max(k,1e-3);m.visible=k>0}
  const bl=ss(6,7,b);lift.visible=bl>0;lift.scale.setScalar(bl||1e-3);crane.visible=bl>0;crane.scale.setScalar(bl||1e-3);setCrane();
- setLift(K0<2?0:K0===2?u:1);
- setTod(filmC?filmC.t:free||drive?eveT:i<3?i*.02:K0===3?mix(.04,.16,u):K0===5?mix(.16,.22,u):K0===6?mix(.22,.26,u):mix(.26,1,ss(.02,.62,u)));
- if(!drive&&K0!==3&&K0!==5)setHero(i<3?0:1);wake.visible=trailMesh.visible=false;
- shot(K0,u,P,Q);if(i>0){const k=(t-SH[i].a)/2.6;if(k<1){shot(KP,1,P2,Q2);if(KP===3||KP===5||K0===3||K0===5)shot(K0,u,P,Q);const w=ss(0,1,k);P2.y+=Math.sin(w*Math.PI)*Math.min(40,P2.distanceTo(P)*.18);P.lerp(P2,1-w);Q.lerp(Q2,1-w)}}
+ setLift(i<4?0:K0===2?u:1);
+ setTod(filmC?filmC.t:free||drive?eveT:i<7?i*.02:K0===10?mix(.12,.24,u):K0===5?mix(.24,.32,u):K0===3?mix(.32,.8,ss(.1,.95,u)):.12);
+ if(!drive&&(free||K0!==3&&K0!==5)){if(free||i<7||u<.3)setHero(free?1:0);else out(.95)};wake.visible=trailMesh.visible=false;
+ shot(K0,u,P,Q);if(i>0){const k=(t-SH[i].a)/3.2;if(k<1){shot(KP,1,P2,Q2);if(KP===3||KP===5||K0===3||K0===5)shot(K0,u,P,Q);const w=ss(0,1,k);P2.y+=Math.sin(w*Math.PI)*Math.min(40,P2.distanceTo(P)*.18);P.lerp(P2,1-w);Q.lerp(Q2,1-w)}}
  return[i,u]}
 function caption(i){if(drive)i=9;if(i===cur)return;cur=i;if(drive)return;$('cap').style.opacity=0;setTimeout(()=>{$('tit').textContent=free?'Esplora il porto':SH[i].t;$('txt').textContent=free?'Un dito per girare, due per avvicinarti e spostarti.':SH[i].x;$('cap').style.opacity=1},300)}
 $('line').innerHTML=SH.map((s,i)=>`<button aria-label="Scena: ${s.t}"><i></i></button>`).join('');const bars=[...document.querySelectorAll('#line i')];
@@ -704,7 +734,7 @@ $('helm').onclick=()=>mode('drive');$('free').onclick=()=>mode('free');$('tour')
 const setFree=v=>mode(v?'free':'tour');
 for(const[i,k]of[['kl','l'],['kr','r'],['ku','u'],['kd','d']]){const b=$(i),f=v=>e=>{e.preventDefault();key[k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);f(1)(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=f(0);b.oncontextmenu=e=>e.preventDefault()}
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};for(const[n,v]of[['keydown',1],['keyup',0]])addEventListener(n,e=>{const k=KM[e.key];if(k&&drive){key[k]=v;e.preventDefault()}});addEventListener('blur',()=>{key.l=key.r=key.u=key.d=0});
-const pt=new Map();const TAGS=[['Distributore nautico',552,104,8],['Travel lift e cantiere',420,120,14],['House 21 e DADA Suites',785,292,11],['Bar Onda marina',692,492,8],['Parcheggio',700,640,6]].map(([n,x,y,h])=>{const e=document.createElement('b');e.textContent=n;$('tags').append(e);return{e,v:V(x,y,h)}});
+const pt=new Map();const TAGS=[['Distributore nautico',552,104,8],['Travel lift e cantiere',420,120,14],['House 21 e DADA Suites',785,292,11],['Bar Onda marina',692,492,8],['La barchetta nell’aiuola',655,606,5]].map(([n,x,y,h])=>{const e=document.createElement('b');e.textContent=n;$('tags').append(e);return{e,v:V(x,y,h)}});
 // dita e mouse
 let gap=0;const cv=$('c');
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);gap=0};let dn=null;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY,performance.now()]);cv.onpointerup=cv.onpointercancel=e=>{if(drive&&e.type==='pointerup'&&dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<8&&performance.now()-dn[2]<400){if(!tapAt(e.clientX,e.clientY)){B.on=!B.on;B.look=0;tip()}}pt.delete(e.pointerId);gap=0};
