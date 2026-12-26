@@ -1198,13 +1198,13 @@ function steer(dt){const inP=calm(B.x,B.z)>.75,mx=inP?BT.vp:BT.vm;const g=key.u-
  // timone: lavora con l'acqua che gli passa sopra. A vela conta la velocita', piu' il getto dell'elica quando si da' avanti
  const ru=1.2*BT.turn*(.35*cl(q/4)+(mono?(mot&&g>0?.16*g:.045):.16));
  // effetto evolutivo: elica destrorsa. In retro la poppa va a sinistra finche' non c'e' abbrivio, in avanti un po' a dritta
- const pT=!mot||!g||tied?0:g<0?Math.max(.35,-g)*(B.v>.3?.045:.075*(1-.7*cl(q/1.8)))*(n&&n.o&&n.e<0&&n.q<.45&&n.d<8.9?.3:1):-.05*g*(1-.85*cl(q/3.5));B.pw=(B.pw||0)+(pT-(B.pw||0))*ex(2.5);
+ const pT=!mot||!g||tied?0:g<0?Math.max(.35,-g)*(.02+.115*Math.exp(-Math.pow(B.v/1.1,2)))*(n&&n.o&&n.e<0&&n.q<.45&&n.d<8.9?.3:1):-.05*g*(1-.85*cl(q/3.5));B.pw=(B.pw||0)+(pT-(B.pw||0))*ex(2.5);
  // elica di prua: spinge la prua di lato, da fermi molto, oltre i 4 nodi quasi niente
  B.th=(B.th||0)+((mono?key.s-key.p:0)-(B.th||0))*ex(5);const tT=tied?0:B.th*.15*(1-.88*cl(q/2.2));
  // la barca comincia a girare piano e continua a girare un po' dopo (di piu' da ferma)
- const wT=B.r*ru+B.pw+tT,tau=(.62-1.6*BT.ab)*(1+.8*(1-cl(q/2)));B.w=(B.w||0)+(wT-(B.w||0))*ex(1/tau);B.v*=Math.exp(-dt*.6*Math.abs(B.w)*cl(q));
+ const wT=B.r*ru+B.pw+tT,tau=(.62-1.6*BT.ab)*(1+(mono?1.6:.8)*(1-cl(q/2)));B.w=(B.w||0)+(wT-(B.w||0))*ex(1/tau);B.v*=Math.exp(-dt*.6*Math.abs(B.w)*cl(q));
  // punto di rotazione: verso prua andando avanti, verso poppa in retro; con l'elica di prua gira attorno alla poppa
- const xp=.45*h*Math.tanh(B.v/.8),lim=.22*q+.05,sT=(cl(-(B.w-B.pw-tT)*xp,-lim,lim)+(tT*.4-B.pw*.35)*h)/VX;B.sy=(B.sy||0)+(sT-(B.sy||0))*ex(1.4);if(tied)B.sy=0;
+ const xp=.45*h*Math.tanh(B.v/.8),lim=.22*q+.05,sT=(cl(-(B.w-B.pw-tT)*xp,-lim,lim)+(tT*.4-B.pw*.18)*h)/VX;B.sy=(B.sy||0)+(sT-(B.sy||0))*ex(1.4);if(tied)B.sy=0;
  const C5=[[h,0],[h*.47,BT.b],[h*.47,-BT.b],[-h,BT.b*.95],[-h,-BT.b*.95]],tc=a=>{const c=Math.cos(a),s=Math.sin(a);return C5.some(([f,q])=>hit(B.x+c*f-s*q,B.z+s*f+c*q))},a=B.a+B.w*dt;if(tc(a)&&!tc(B.a))B.w*=-.2;else B.a=a}
  const helped=B.v<=.3&&(key.d||B.v<-.05&&!key.u);if(helped){aid(dt);const f=Math.exp(-dt*4*(1-cl(Math.abs(key.r-key.l)/.35))*(1-Math.abs(B.th||0)));if(B.nr&&B.nr.d<8.9){B.sy*=f;B.w*=f}}
  const c=Math.cos(B.a),s=Math.sin(B.a);let nx=B.x+(c*B.v-s*B.sy)*VX*dt,nz=B.z+(s*B.v+c*B.sy)*VX*dt,bad=false;if([[BT.h,0],[BT.h*.47,BT.b],[BT.h*.47,-BT.b],[-BT.h,BT.b*.95],[-BT.h,-BT.b*.95]].some(([f,q])=>hit(nx+c*f-s*q,nz+s*f+c*q))){B.sy=0;nx=B.x+c*B.v*VX*dt;nz=B.z+s*B.v*VX*dt}{let sd=false;for(const[f,q]of[[BT.h,0],[BT.h*.47,BT.b],[BT.h*.47,-BT.b],[-BT.h,BT.b*.95],[-BT.h,-BT.b*.95]])if(hit(nx+c*f-s*q,nz+s*f+c*q)){if(f===BT.h||!B.gr)bad=true;else sd=true}if(B.gr&&!sd)B.gr=0;if(B.gr&&B.v<-.05)bad=true}
