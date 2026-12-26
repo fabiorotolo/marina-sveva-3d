@@ -789,6 +789,7 @@ const B={x:0,z:0,a:0,v:0,r:0,roll:0,pitch:0,step:0,t:0,msg:0,cy:0,look:0},key={l
 {const l=[];PIERS.forEach(([a,b,c,d],pi)=>{const L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,put=(u,q,R)=>l.push({u:u*K,w:q*K,ux,uz:uy,ox:X(a),oz:Z(b),x:X(a+ux*u-uy*q),z:Z(b+uy*u+ux*q),y:1.13,r0:Math.atan2(-ux*Math.sign(q||1),-uy*Math.sign(q||1)),R,pi});
   if(pi===0){put(44,-1.5,110);put(54.2,-1.5,110)}else put(5,.9,85);
   if(pi>0&&pi<4)for(const g of[-1,1]){let last=-30,n=l.filter(o=>o.pi===pi).length-1;for(let u=14;u<L-20&&n<1;u+=2){if(u-last<44)continue;let ok=true;for(const e of[-4.5,0,4.5])for(const q of[7,13,20,25])if(hit(X(a+ux*(u+e)-uy*q*g),Z(b+uy*(u+e)+ux*q*g))){ok=false;break}if(ok){put(u+5.6,1.5*g,62);last=u;n++}}}});
+ {const o=l.find(o=>o.pi===4),u=o.u+3.2;l.push({...o,u,x:o.ox+o.ux*u-o.uz*o.w,z:o.oz+o.uz*u+o.ux*o.w})}
  // divisa: maglietta bianca col nome del porto e bordo tricolore, pantaloncini blu, radio alla cintura
  const J='#fbfbf8',mt=vc({roughness:.78}),radio=[part(box(.032,.105,.055),'#17191c',.01,.93,-.193),part(cyl(.006,.008,.13,6),'#17191c',-.004,1.04,-.206),part(box(.004,.03,.036),'#5d666d',.028,.945,-.193)],
   nm=(()=>{const c=document.createElement('canvas');c.width=256;c.height=112;const g=c.getContext('2d');g.fillStyle='#14305c';g.textAlign='center';g.textBaseline='middle';g.font='700 58px Georgia,serif';g.fillText('MARINA',128,32,244);g.fillText('SVEVA',128,84,220);return tex(c)})(),tm=new T.MeshStandardMaterial({map:nm,transparent:true,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}),
@@ -803,7 +804,8 @@ const B={x:0,z:0,a:0,v:0,r:0,roll:0,pitch:0,step:0,t:0,msg:0,cy:0,look:0},key={l
   {sk:'#c99570',hc:'#77716a',ht:.5,hl:1.765,gl:0,shoe:'#23262a',s:1.16},
   {sk:'#d59b78',hc:'#a9a49b',ht:.75,bald:1,gl:0,beard:'#c0a48e',nm:1,shoe:'#e9e7e0',s:1.14},
   {sk:'#e3b795',hc:'#a67c4e',ht:.6,hl:1.77,gl:0,beard:'#cf9f78',nm:1,shoe:'#23262a',s:1.22},
-  {sk:'#e6ba98',hc:'#3d2618',her:1,long:1,gl:0,gv:'#17181a',tr:'#d6cbb8',shoe:'#c9a27e',s:1.08}].forEach((o,i)=>{if(L0[i]){L0[i].s=o.s;mk(o,L0[i])}});KIT_={J,mt,radio,tm}}
+  {sk:'#e6ba98',hc:'#3d2618',her:1,long:1,gl:0,gv:'#17181a',tr:'#d6cbb8',shoe:'#c9a27e',s:1.08},
+  {sk:'#dba985',hc:'#8a5a30',her:1,long:1,wavy:1,gl:1,shoe:'#f1efe9',s:1.1}].forEach((o,i)=>{if(L0[i]){L0[i].s=o.s;mk(o,L0[i])}});KIT_={J,mt,radio,tm}}
 // ---------- barchino di servizio di 4 m con due ormeggiatori in giro per il porto ----------
 const flagH=flag1(1.5,.5,.33);hero.add(flagH);const Wh={s:0,v:0,a:0,x:0,z:0,k:0,lat:0,st:0,dir:1,w:0,gap:9};
 {const G=Wh.g=new T.Group(),h=[],L=4,g0=t=>.5+.2*t*t*t,wd=u=>.85*Math.pow(Math.max(0,1-Math.pow(u,5)),.4)*(1-.14*u),N=26,St=[];
