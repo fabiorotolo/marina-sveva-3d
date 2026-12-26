@@ -1189,7 +1189,7 @@ function aid(dt){const c=Math.cos(B.a),s=Math.sin(B.a),w=Math.abs(key.r-key.l),n
  if(near){const o=n.o;let a=Math.atan2(o[2]-o[0],-(o[3]-o[1]));if(Math.cos(a-B.a)<0)a+=Math.PI;const e=Math.atan2(Math.sin(a-B.a),Math.cos(a-B.a));if(Math.abs(e)<.5)B.a+=e*(1-Math.exp(-dt*.9*free1));B.v=Math.max(B.v,-Math.max(0,(n.d-.85)*.75))}}
 function steer(dt){const inP=calm(B.x,B.z)>.75,mx=inP?BT.vp:BT.vm;const g=key.u-key.d,dock=false;B.t+=dt;
  const want=dock?0:g>0?mx*g:g<0?(B.v>.3?0:-1.8*Math.max(.35,-g)):0;// abbrivio: senza motore l'acqua frena piano (attrito + v al quadrato), ogni barca secondo il suo peso
- {const q=Math.abs(B.v),fr0=(BT.ab*q+.03*q*q+(q<.4?.05:0))*dt,ex=k=>B.v+=(want-B.v)*(1-Math.exp(-dt*k));if(g<0)ex(.55+2*BT.ab);else if(g>0&&B.v<want)ex(.45+1.5*BT.ab);else{const lo=g>0?want:0;B.v=B.v>lo?Math.max(lo,B.v-fr0):Math.min(lo,B.v+fr0)}}
+ {const q=Math.abs(B.v),fr0=(BT.ab*q+.03*q*q+(q<.4?.05:0))*dt,ex=k=>B.v+=(want-B.v)*(1-Math.exp(-dt*k));if(g<0)ex(BT.sl&&!BT.tw&&B.v<=.3?.38:.55+2*BT.ab);else if(g>0&&B.v<want)ex(.45+1.5*BT.ab);else{const lo=g>0?want:0;B.v=B.v>lo?Math.max(lo,B.v-fr0):Math.min(lo,B.v+fr0)}}
 {const w=key.r-key.l;B.r+=(w-B.r)*(1-Math.exp(-dt*(touchUI?(Math.abs(w)>Math.abs(B.r)?1.7:2.6):3.5)))}
  // a destra gira sempre verso destra di chi guarda, anche indietro (la vista si volta verso poppa)
  B.wh=(B.wh??1)+((B.v<-.15?-1:1)-(B.wh??1))*(1-Math.exp(-dt*4));
@@ -1198,7 +1198,7 @@ function steer(dt){const inP=calm(B.x,B.z)>.75,mx=inP?BT.vp:BT.vm;const g=key.u-
  // timone: lavora con l'acqua che gli passa sopra. A vela conta la velocita', piu' il getto dell'elica quando si da' avanti
  const ru=1.2*BT.turn*(.35*cl(q/4)+(mono?(mot&&g>0?.16*g:.045):.16));
  // effetto evolutivo: elica destrorsa. In retro la poppa va a sinistra finche' non c'e' abbrivio, in avanti un po' a dritta
- const pT=!mot||!g||tied?0:g<0?Math.max(.35,-g)*(.02+.115*Math.exp(-Math.pow(B.v/1.1,2)))*(n&&n.o&&n.e<0&&n.q<.45&&n.d<8.9?.3:1):-.05*g*(1-.85*cl(q/3.5));B.pw=(B.pw||0)+(pT-(B.pw||0))*ex(2.5);
+ const pT=!mot||!g||tied?0:g<0?Math.max(.35,-g)*(.012+.085*Math.exp(-Math.pow(B.v/1.1,2)))*(n&&n.o&&n.e<0&&n.q<.45&&n.d<8.9?.3:1):-.05*g*(1-.85*cl(q/3.5));B.pw=(B.pw||0)+(pT-(B.pw||0))*ex(2.5);
  // elica di prua: spinge la prua di lato, da fermi molto, oltre i 4 nodi quasi niente
  B.th=(B.th||0)+((mono?key.s-key.p:0)-(B.th||0))*ex(5);const tT=tied?0:B.th*.15*(1-.88*cl(q/2.2));
  // la barca comincia a girare piano e continua a girare un po' dopo (di piu' da ferma)
